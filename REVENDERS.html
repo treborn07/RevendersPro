@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pentest Pro Kali | Domine a Segurança Ofensiva</title>
+    <style>
+        /* Reset e estilos base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #0a0a0a;
+            color: #e0e0e0;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 80, 0, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 100, 0, 0.05) 0%, transparent 20%);
+        }
+        
+        /* Efeito de terminal digitando */
+        .typing-effect {
+            overflow: hidden;
+            border-right: .15em solid #00ff00;
+            white-space: nowrap;
+            margin: 0 auto;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #00ff00; }
+        }
+        
+        /* Efeito de glitch */
+        .glitch {
+            position: relative;
+            color: #fff;
+            font-size: 2.5rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        
+        .glitch:before, .glitch:after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .glitch:before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00ff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        
+        .glitch:after {
+            left: -2px;
+            text-shadow: -2px 0 #00ffff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+        
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 15px, 0); }
+            5% { clip: rect(32px, 9999px, 30px, 0); }
+            10% { clip: rect(23px, 9999px, 82px, 0); }
+            15% { clip: rect(19px, 9999px, 4px, 0); }
+            20% { clip: rect(8px, 9999px, 95px, 0); }
+            25% { clip: rect(47px, 9999px, 24px, 0); }
+            30% { clip: rect(88px, 9999px, 7px, 0); }
+            35% { clip: rect(88px, 9999px, 67px, 0); }
+            40% { clip: rect(36px, 9999px, 40px, 0); }
+            45% { clip: rect(63px, 9999px, 44px, 0); }
+            50% { clip: rect(54px, 9999px, 28px, 0); }
+            55% { clip: rect(14px, 9999px, 63px, 0); }
+            60% { clip: rect(51px, 9999px, 82px, 0); }
+            65% { clip: rect(75px, 9999px, 89px, 0); }
+            70% { clip: rect(82px, 9999px, 37px, 0); }
+            75% { clip: rect(4px, 9999px, 72px, 0); }
+            80% { clip: rect(96px, 9999px, 29px, 0); }
+            85% { clip: rect(16px, 9999px, 10px, 0); }
+            90% { clip: rect(92px, 9999px, 43px, 0); }
+            95% { clip: rect(25px, 9999px, 65px, 0); }
+            100% { clip: rect(15px, 9999px, 39px, 0); }
+        }
+        
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            5% { clip: rect(52px, 9999px, 74px, 0); }
+            10% { clip: rect(79px, 9999px, 85px, 0); }
+            15% { clip: rect(75px, 9999px, 5px, 0); }
+            20% { clip: rect(67px, 9999px, 61px, 0); }
+            25% { clip: rect(14px, 9999px, 79px, 0); }
+            30% { clip: rect(1px, 9999px, 66px, 0); }
+            35% { clip: rect(86px, 9999px, 30px, 0); }
+            40% { clip: rect(23px, 9999px, 98px, 0); }
+            45% { clip: rect(85px, 9999px, 72px, 0); }
+            50% { clip: rect(71px, 9999px, 75px, 0); }
+            55% { clip: rect(2px, 9999px, 48px, 0); }
+            60% { clip: rect(30px, 9999px, 16px, 0); }
+            65% { clip: rect(59px, 9999px, 50px, 0); }
+            70% { clip: rect(41px, 9999px, 62px, 0); }
+            75% { clip: rect(2px, 9999px, 82px, 0); }
+            80% { clip: rect(47px, 9999px, 73px, 0); }
+            85% { clip: rect(3px, 9999px, 27px, 0); }
+            90% { clip: rect(26px, 9999px, 55px, 0); }
+            95% { clip: rect(42px, 9999px, 97px, 0); }
+            100% { clip: rect(38px, 9999px, 49px, 0); }
+        }
+        
+        /* Header e Navegação */
+        header {
+            background-color: rgba(5, 5, 5, 0.9);
+            padding: 20px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #00cc00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00ff00;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .logo span {
+            color: #ff00ff;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 25px;
+        }
+        
+        nav ul li a {
+            color: #e0e0e0;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+        
+        nav ul li a:hover {
+            color: #00ff00;
+        }
+        
+        nav ul li a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: #00ff00;
+            transition: width 0.3s;
+        }
+        
+        nav ul li a:hover:after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 180px 0 100px;
+            text-align: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), 
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%230a0a0a"/><path d="M0 0L100 100M100 0L0 100" stroke="%23005500" stroke-width="0.5"/></svg>');
+            background-size: cover;
+            position: relative;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+        
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            color: #c0c0c0;
+        }
+        
+        /* Botões de CTA */
+        .cta-button {
+            display: inline-block;
+            padding: 18px 40px;
+            margin: 15px 10px;
+            background: linear-gradient(45deg, #006400, #00aa00);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.3rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 100, 0, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 2px solid #00ff00;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-button:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .cta-button:hover:before {
+            left: 100%;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 255, 0, 0.6);
+            background: linear-gradient(45deg, #008000, #00cc00);
+        }
+        
+        .cta-button-secondary {
+            background: linear-gradient(45deg, #4a004a, #8a008a);
+            border: 2px solid #ff00ff;
+        }
+        
+        .cta-button-secondary:hover {
+            box-shadow: 0 8px 20px rgba(255, 0, 255, 0.6);
+            background: linear-gradient(45deg, #660066, #aa00aa);
+        }
+        
+        /* Seções */
+        section {
+            padding: 100px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: #00ff00;
+            display: inline-block;
+            padding-bottom: 15px;
+        }
+        
+        .section-title h2:after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00ff00, transparent);
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        /* Sobre */
+        .about-content {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+        }
+        
+        .about-text {
+            flex: 1;
+        }
+        
+        .about-text p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .about-visual {
+            flex: 1;
+            background-color: rgba(10, 30, 10, 0.3);
+            border: 1px solid #004400;
+            border-radius: 5px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .code-terminal {
+            background-color: #001100;
+            border: 1px solid #003300;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+            min-height: 200px;
+            position: relative;
+        }
+        
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #003300;
+            padding-bottom: 10px;
+        }
+        
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .red { background-color: #ff5f56; }
+        .yellow { background-color: #ffbd2e; }
+        .green { background-color: #27ca3f; }
+        
+        .terminal-content {
+            line-height: 1.5;
+        }
+        
+        .terminal-line {
+            margin-bottom: 5px;
+        }
+        
+        .terminal-prompt {
+            color: #00ff00;
+        }
+        
+        /* Módulos */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .module-card {
+            background: linear-gradient(145deg, #0f150f, #0a0f0a);
+            border: 1px solid #003300;
+            border-radius: 8px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .module-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, #00ff00, #006400);
+        }
+        
+        .module-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 100, 0, 0.3);
+            border-color: #00aa00;
+        }
+        
+        .module-card h3 {
+            color: #00ff00;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .module-card p {
+            color: #b0b0b0;
+        }
+        
+        /* Benefícios */
+        .benefits {
+            background: linear-gradient(rgba(5, 15, 5, 0.9), rgba(5, 15, 5, 0.9)), 
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><rect width="60" height="60" fill="%230a0a0a"/><circle cx="30" cy="30" r="1" fill="%23003300"/></svg>');
+            background-size: cover;
+        }
+        
+        .benefits-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+        }
+        
+        .benefit-item {
+            flex: 1;
+            min-width: 250px;
+            max-width: 350px;
+            text-align: center;
+            padding: 30px 20px;
+            background-color: rgba(10, 30, 10, 0.3);
+            border-radius: 8px;
+            border: 1px solid #004400;
+            transition: all 0.3s ease;
+        }
+        
+        .benefit-item:hover {
+            transform: translateY(-5px);
+            border-color: #00aa00;
+            box-shadow: 0 5px 15px rgba(0, 100, 0, 0.3);
+        }
+        
+        .benefit-icon {
+            font-size: 2.5rem;
+            color: #00ff00;
+            margin-bottom: 20px;
+        }
+        
+        .benefit-item h3 {
+            color: #00cc00;
+            margin-bottom: 15px;
+        }
+        
+        /* Brinde */
+        .bonus {
+            text-align: center;
+            background: linear-gradient(rgba(10, 5, 15, 0.9), rgba(10, 5, 15, 0.9));
+            border-top: 1px solid #550055;
+            border-bottom: 1px solid #550055;
+        }
+        
+        .bonus-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .bonus h2 {
+            color: #ff00ff;
+            margin-bottom: 30px;
+        }
+        
+        .bonus-box {
+            background: linear-gradient(145deg, #150f15, #0f0a0f);
+            border: 1px solid #550055;
+            border-radius: 8px;
+            padding: 40px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bonus-box:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, #ff00ff, #550055);
+        }
+        
+        .bonus-box h3 {
+            color: #ff55ff;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .bonus-box ul {
+            text-align: left;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .bonus-box li {
+            margin-bottom: 15px;
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .bonus-box li:before {
+            content: '>>';
+            position: absolute;
+            left: 0;
+            color: #ff00ff;
+            font-weight: bold;
+        }
+        
+        /* Inscrição */
+        .enrollment {
+            text-align: center;
+        }
+        
+        .price {
+            font-size: 3rem;
+            color: #00ff00;
+            margin: 30px 0;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+        
+        .price-note {
+            color: #b0b0b0;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+        
+        .guarantee {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 30px 0;
+            color: #b0b0b0;
+        }
+        
+        .guarantee-icon {
+            font-size: 2rem;
+            color: #00ff00;
+            margin-right: 15px;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: #050505;
+            padding: 50px 0 20px;
+            border-top: 1px solid #003300;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-column h3 {
+            color: #00ff00;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-column ul li a {
+            color: #b0b0b0;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column ul li a:hover {
+            color: #00ff00;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #003300;
+            color: #707070;
+            font-size: 0.9rem;
+        }
+        
+        /* Efeitos especiais */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 0, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 255, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 0, 0); }
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+            }
+            
+            nav ul {
+                margin-top: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 5px 10px;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .about-content {
+                flex-direction: column;
+            }
+            
+            .cta-button {
+                display: block;
+                margin: 15px auto;
+                width: 80%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efeito Matrix de fundo -->
+    <canvas class="matrix-bg" id="matrixCanvas"></canvas>
+    
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">PENTEST<span>PRO</span></div>
+                <nav>
+                    <ul>
+                        <li><a href="#sobre">Sobre</a></li>
+                        <li><a href="#modulos">Módulos</a></li>
+                        <li><a href="#beneficios">Benefícios</a></li>
+                        <li><a href="#brinde">Brinde</a></li>
+                        <li><a href="#inscricao">Inscreva-se</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1 class="glitch" data-text="PENTEST PRO KALI">PENTEST PRO KALI</h1>
+            <p class="typing-effect">Domine as armas do Kali Linux e torne-se um especialista em segurança ofensiva</p>
+            <p>Em um mundo de caos digital, a defesa não é suficiente. Você precisa dominar as técnicas de ataque para proteger o que é importante.</p>
+            <div>
+                <a href="https://knahack81.kpages.online/pentest-pro-kali-linux-62b23617-a822-49a4-9e15-0b3f0278d8e4?fbclid=PAb21jcANKTf9leHRuA2FlbQIxMQABpxt1YYvp_RPkHif2NsfHiJQwvAqhJ9ENGY5SvZ0jPqBDMM52td-b-PwYmnSQ_aem_a4HAp7zmcOPcUlLZsQBROA" class="cta-button pulse">GARANTIR MINHA VAGA AGORA</a>
+                <a href="#sobre" class="cta-button cta-button-secondary">VER DETALHES DO CURSO</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="sobre">
+        <div class="container">
+            <div class="section-title">
+                <h2>O Mundo Precisa de Você</h2>
+            </div>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>Em uma realidade onde <strong>softwares espiões como Pegasus e Ghost RAT</strong> podem invadir dispositivos móveis e computadores sem deixar rastros, a linha entre a segurança e o caos é tênue.</p>
+                    <p>Autocracias e grupos criminosos utilizam essas ferramentas para vigilância e controle. A pergunta é: você será a presa ou o caçador?</p>
+                    <p>Nosso curso não é apenas sobre ferramentas; é sobre entender a mente do adversário. O Kali Linux é a sua plataforma, uma distribuição otimizada com centenas de ferramentas pré-instaladas para que você, profissional, possa simplesmente sentar e começar a trabalhar. Nós o guiamos para dominá-la completamente.</p>
+                    <a href="https://youtu.be/TKJNJiRX9zU?si=ZmTO3zsk57v9S1aF" class="cta-button">ASSISTIR VÍDEO DE DEMONSTRAÇÃO</a>
+                </div>
+                <div class="about-visual">
+                    <div class="code-terminal">
+                        <div class="terminal-header">
+                            <div class="terminal-dot red"></div>
+                            <div class="terminal-dot yellow"></div>
+                            <div class="terminal-dot green"></div>
+                            <span style="margin-left: 10px; color: #00aa00;">root@kali:~</span>
+                        </div>
+                        <div class="terminal-content">
+                            <div class="terminal-line"><span class="terminal-prompt">$</span> nmap -sS -A 192.168.1.0/24</div>
+                            <div class="terminal-line">Iniciando varredura de rede...</div>
+                            <div class="terminal-line">Host 192.168.1.1 ativo</div>
+                            <div class="terminal-line">Host 192.168.1.15 ativo</div>
+                            <div class="terminal-line">Host 192.168.1.23 ativo</div>
+                            <div class="terminal-line"><span class="terminal-prompt">$</span> msfconsole</div>
+                            <div class="terminal-line">Metasploit inicializado</div>
+                            <div class="terminal-line">msf6 > use exploit/windows/smb/...</div>
+                            <div class="terminal-line">Exploit carregado com sucesso</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="modulos">
+        <div class="container">
+            <div class="section-title">
+                <h2>O Caminho para a Maestria</h2>
+            </div>
+            <div class="modules-grid">
+                <div class="module-card">
+                    <h3>Fundações do Kali Linux</h3>
+                    <p>Instalação, configuração e customização da sua plataforma de ataque. Domine o ambiente desde o início.</p>
+                </div>
+                <div class="module-card">
+                    <h3>Inteligência e Reconhecimento</h3>
+                    <p>Use ferramentas como Nmap e DNSenum para mapear alvos e coletar informações vitais antes do ataque.</p>
+                </div>
+                <div class="module-card">
+                    <h3>Análise de Vulnerabilidades</h3>
+                    <p>Identifique pontos fracos com scanners como OpenVAS e Nikto. Conheça o inimigo antes de atacar.</p>
+                </div>
+                <div class="module-card">
+                    <h3>Exploração de Sistemas</h3>
+                    <p>Aprenda a usar o framework Metasploit para explorar vulnerabilidades e ganhar acesso a sistemas.</p>
+                </div>
+                <div class="module-card">
+                    <h3>Pós-Exploração e Persistência</h3>
+                    <p>Mantenha o acesso, mova-se lateralmente e extraia dados críticos sem ser detectado.</p>
+                </div>
+                <div class="module-card">
+                    <h3>Hacking de Redes Sem Fio</h3>
+                    <p>Quebre proteções e audite redes Wi-Fi com suites como Aircrack-ng. Domine o ar.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="beneficios" class="benefits">
+        <div class="container">
+            <div class="section-title">
+                <h2>Você Não Apenas Aprenderá, Você se Transformará</h2>
+            </div>
+            <div class="benefits-content">
+                <div class="benefit-item">
+                    <div class="benefit-icon">🛡️</div>
+                    <h3>Domine o Kali Linux</h3>
+                    <p>Controle o sistema operacional preferido pelos profissionais de segurança ofensiva em todo o mundo.</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">🧠</div>
+                    <h3>Mentalidade Estratégica</h3>
+                    <p>Desenvolva uma mentalidade analítica para antecipar e neutralizar ameaças cibernéticas.</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">💼</div>
+                    <h3>Credibilidade no Mercado</h3>
+                    <p>Ganhe autoridade com um portfólio de projetos práticos e certificação reconhecida.</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">🔒</div>
+                    <h3>Comunidade de Elite</h3>
+                    <p>Junte-se a uma comunidade secreta onde compartilhamos inteligência e táticas avançadas.</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="https://www.kali.org/tools/" class="cta-button cta-button-secondary">EXPLORAR FERRAMENTAS DO KALI LINUX</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="brinde" class="bonus">
+        <div class="container">
+            <div class="section-title">
+                <h2>🔥 Brinde Exclusivo</h2>
+            </div>
+            <div class="bonus-content">
+                <p>Ao se inscrever hoje, você receberá por email um relatório detalhado com análise de <strong>4 softwares espiões reais que abalaram 2021</strong>, incluindo Pegasus e PhoneSpy, além das ferramentas de espionagem mais avançadas do mercado.</p>
+                
+                <div class="bonus-box">
+                    <h3>Relatório "Os Espiões na Sombra" + Ferramentas de Espionagem</h3>
+                    <ul>
+                        <li>Análise técnica detalhada do Pegasus e seus vetores de ataque</li>
+                        <li>Como o PhoneSpy infecta dispositivos Android sem detecção</li>
+                        <li>Técnicas de detecção e prevenção contra spyware avançado</li>
+                        <li>Casos reais de infiltração e como poderiam ter sido evitados</li>
+                        <li>Metodologia de análise forense para identificar infecções</li>
+                        <li>Kit completo de ferramentas de espionagem para testes de segurança</li>
+                        <li>Tutoriais de uso das ferramentas em ambientes controlados</li>
+                    </ul>
+                </div>
+                
+                <p>Este conhecimento é a primeira arma no seu arsenal. Entenda as ameaças para poder combatê-las efetivamente.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="inscricao" class="enrollment">
+        <div class="container">
+            <div class="section-title">
+                <h2>O Caos Digital Avança. Sua Jornada Começa Aqui.</h2>
+            </div>
+            <p>Não espere ser vítima da próxima geração de ataques. Tome a frente.</p>
+            
+            <div class="price">R$ 100,00</div>
+            <p class="price-note">APENAS ESTE MÊS! Preço promocional por tempo limitado</p>
+            
+            <div class="guarantee">
+                <div class="guarantee-icon">✓</div>
+                <div>Garantia de 7 dias ou seu dinheiro de volta • Acesso vitalício • Atualizações gratuitas</div>
+            </div>
+            
+            <a href="https://knahack81.kpages.online/pentest-pro-kali-linux-62b23617-a822-49a4-9e15-0b3f0278d8e4?fbclid=PAb21jcANKTf9leHRuA2FlbQIxMQABpxt1YYvp_RPkHif2NsfHiJQwvAqhJ9ENGY5SvZ0jPqBDMM52td-b-PwYmnSQ_aem_a4HAp7zmcOPcUlLZsQBROA" class="cta-button pulse" style="font-size: 1.5rem; padding: 20px 50px;">GARANTIR MINHA VAGA NO PENTEST PRO KALI</a>
+            
+            <p style="margin-top: 30px; color: #b0b0b0; font-size: 0.9rem;">Vagas limitadas para garantir atendimento personalizado</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Pentest Pro Kali</h3>
+                    <p>Domine as técnicas de segurança ofensiva e torne-se um especialista em Kali Linux.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Links Rápidos</h3>
+                    <ul>
+                        <li><a href="#sobre">Sobre o Curso</a></li>
+                        <li><a href="#modulos">Módulos</a></li>
+                        <li><a href="#beneficios">Benefícios</a></li>
+                        <li><a href="#brinde">Brinde</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="/privacy">Política de Privacidade</a></li>
+                        <li><a href="/terms">Termos de Uso</a></li>
+                        <li><a href="/refund">Política de Reembolso</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contato</h3>
+                    <ul>
+                        <li>Email: contato@pentestpro.com</li>
+                        <li>Suporte: suporte@pentestpro.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>Pentest Pro Kali &copy; 2023 | ** Este curso é destinado exclusivamente para fins educacionais e de testes de segurança em ambientes controlados e com autorização prévia. O uso indevido das técnicas ensinadas é de total responsabilidade do usuário.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Efeito Matrix no fundo
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$#@%&*";
+        const charArray = chars.split("");
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+        
+        for(let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+        
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 10, 0, 0.04)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = "#00ff00";
+            ctx.font = fontSize + "px monospace";
+            
+            for(let i = 0; i < drops.length; i++) {
+                const text = charArray[Math.floor(Math.random() * charArray.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                
+                drops[i]++;
+            }
+        }
+        
+        setInterval(drawMatrix, 35);
+        
+        // Ajustar canvas quando a janela for redimensionada
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        // Smooth scroll para links internos
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if(targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
